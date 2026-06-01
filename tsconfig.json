@@ -34,7 +34,9 @@
     "infra/**/*.ts",
     "src/**/*.ts",
     "test/**/*.ts",
-    "bin/**/*.ts"
+    "bin/**/*.ts",
+    "scripts/**/*.ts",
+    "sample-data/scripts/**/*.ts"
   ],
   "exclude": [
     "node_modules",

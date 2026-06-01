@@ -1,0 +1,180 @@
+{
+  "resourceType": "Bundle",
+  "type": "collection",
+  "entry": [
+    {
+      "fullUrl": "urn:uuid:PROC-SAMPLE-001",
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "PROC-SAMPLE-001",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure"
+          ]
+        },
+        "identifier": [
+          {
+            "use": "official",
+            "system": "http://sample-hospital.example.org/procedure",
+            "value": "PROC-SAMPLE-001"
+          }
+        ],
+        "status": "completed",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.ama-assn.org/go/cpt",
+              "code": "99213",
+              "display": "Office or other outpatient visit, established patient, low complexity"
+            }
+          ],
+          "text": "Office or other outpatient visit, established patient, low complexity"
+        },
+        "subject": {
+          "reference": "Patient/PAT-SAMPLE-001",
+          "display": "TESTPATIENT SAMPLE ONE"
+        },
+        "encounter": {
+          "reference": "Encounter/ENC-SAMPLE-001"
+        },
+        "performedDateTime": "2024-01-15T09:15:00Z",
+        "reasonCode": [
+          {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10-cm",
+                "code": "M54.5",
+                "display": "Low back pain"
+              }
+            ],
+            "text": "Low back pain"
+          }
+        ],
+        "performer": [
+          {
+            "actor": {
+              "reference": "Practitioner/SAMPLE-PRACT-001",
+              "display": "Dr. Sample Provider"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:PROC-SAMPLE-002",
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "PROC-SAMPLE-002",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure"
+          ]
+        },
+        "identifier": [
+          {
+            "use": "official",
+            "system": "http://sample-hospital.example.org/procedure",
+            "value": "PROC-SAMPLE-002"
+          }
+        ],
+        "status": "completed",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.ama-assn.org/go/cpt",
+              "code": "99214",
+              "display": "Office or other outpatient visit, established patient, moderate complexity"
+            }
+          ],
+          "text": "Office or other outpatient visit, established patient, moderate complexity"
+        },
+        "subject": {
+          "reference": "Patient/PAT-SAMPLE-002",
+          "display": "TESTPATIENT SAMPLE TWO"
+        },
+        "encounter": {
+          "reference": "Encounter/ENC-SAMPLE-002"
+        },
+        "performedDateTime": "2024-02-20T09:15:00Z",
+        "reasonCode": [
+          {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10-cm",
+                "code": "J06.9",
+                "display": "Acute upper respiratory infection, unspecified"
+              }
+            ],
+            "text": "Acute upper respiratory infection, unspecified"
+          }
+        ],
+        "performer": [
+          {
+            "actor": {
+              "reference": "Practitioner/SAMPLE-PRACT-001",
+              "display": "Dr. Sample Provider"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "fullUrl": "urn:uuid:PROC-SAMPLE-003",
+      "resource": {
+        "resourceType": "Procedure",
+        "id": "PROC-SAMPLE-003",
+        "meta": {
+          "profile": [
+            "http://hl7.org/fhir/us/core/StructureDefinition/us-core-procedure"
+          ]
+        },
+        "identifier": [
+          {
+            "use": "official",
+            "system": "http://sample-hospital.example.org/procedure",
+            "value": "PROC-SAMPLE-003"
+          }
+        ],
+        "status": "completed",
+        "code": {
+          "coding": [
+            {
+              "system": "http://www.ama-assn.org/go/cpt",
+              "code": "99215",
+              "display": "Office or other outpatient visit, established patient, high complexity"
+            }
+          ],
+          "text": "Office or other outpatient visit, established patient, high complexity"
+        },
+        "subject": {
+          "reference": "Patient/PAT-SAMPLE-003",
+          "display": "TESTPATIENT SAMPLE THREE"
+        },
+        "encounter": {
+          "reference": "Encounter/ENC-SAMPLE-003"
+        },
+        "performedDateTime": "2024-03-10T09:15:00Z",
+        "reasonCode": [
+          {
+            "coding": [
+              {
+                "system": "http://hl7.org/fhir/sid/icd-10-cm",
+                "code": "K21.0",
+                "display": "Gastro-esophageal reflux disease with esophagitis"
+              }
+            ],
+            "text": "Gastro-esophageal reflux disease with esophagitis"
+          }
+        ],
+        "performer": [
+          {
+            "actor": {
+              "reference": "Practitioner/SAMPLE-PRACT-001",
+              "display": "Dr. Sample Provider"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

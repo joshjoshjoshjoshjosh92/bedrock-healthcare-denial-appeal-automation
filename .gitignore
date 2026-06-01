@@ -8,9 +8,10 @@ cdk.out/
 *.d.ts
 *.js.map
 
-# Keep source TypeScript files
+# Keep config files that are TypeScript
 !vitest.config.ts
 !jest.config.ts
+!eslint.config.ts
 
 # IDE
 .idea/
@@ -22,10 +23,13 @@ cdk.out/
 .DS_Store
 Thumbs.db
 
-# Environment
+# Environment and credentials
 .env
-.env.local
-.env.*.local
+.env.*
+*.pem
+*.key
+*.crt
+.aws/
 
 # LocalStack
 localstack-data/
@@ -34,8 +38,21 @@ localstack-data/
 coverage/
 html-report/
 
-# CDK context
+# CDK context (contains account-specific values)
 cdk.context.json
 
-# CDK synthesized output
-cdk.out/
+# Generated PDFs (may contain PHI in production)
+*.pdf
+
+# Property-based testing cache
+.hypothesis/
+.pytest_cache/
+
+# Test artifacts
+.nyc_output/
+
+# PHI and sensitive data (never commit)
+phi/
+patient-data/
+*.phi
+*.hipaa

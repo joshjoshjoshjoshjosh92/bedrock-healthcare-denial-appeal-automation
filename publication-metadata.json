@@ -1,0 +1,39 @@
+{
+  "_spdxLicense": "SPDX-License-Identifier: Apache-2.0",
+  "targetPublicationDate": "2025-Q3",
+  "contentOwners": ["Joshua Walther"],
+  "deliverables": {
+    "github_repository": {
+      "channel": "github",
+      "reviewers": ["TBD"],
+      "reviewStatus": "not-started",
+      "reviewDate": null,
+      "notes": null
+    },
+    "builderhub_documentation": {
+      "channel": "builderhub",
+      "reviewers": ["TBD"],
+      "reviewStatus": "not-started",
+      "reviewDate": null,
+      "notes": null
+    },
+    "workshop_content": {
+      "channel": "blog",
+      "reviewers": ["TBD"],
+      "reviewStatus": "not-started",
+      "reviewDate": null,
+      "notes": null
+    }
+  },
+  "openSourceChecklist": {
+    "noInternalReferences": false,
+    "noProprietaryAlgorithms": false,
+    "noCustomerData": false,
+    "osiLicenseApplied": false,
+    "legalApproval": {
+      "approved": false,
+      "reviewerName": null,
+      "approvalDate": null
+    }
+  }
+}

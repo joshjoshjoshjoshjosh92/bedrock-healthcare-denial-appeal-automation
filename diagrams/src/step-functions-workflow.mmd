@@ -1,0 +1,199 @@
+%% Step Functions Workflow: Denial Appeal Pipeline Orchestration
+%% Shows state transitions, retry logic, error handling paths
+%% Retry config: 3 attempts, exponential backoff (1s, 2s, 4s), max 30s interval, 120s step timeout
+
+stateDiagram-v2
+    %% ===== LEGEND =====
+    state "Legend / Key" as Legend {
+        state "─── Solid: Normal Transition" as L1
+        state "- - - Dashed: Error Path" as L2
+        state "🔄 Retry: 3 attempts, exponential backoff (1s→2s→4s)" as L3
+        state "⏱️ Timeout: 120s per step, 30s max retry interval" as L4
+        state "🟢 Green: Success State" as L5
+        state "🔴 Red: Error/Failure State" as L6
+        state "🟡 Yellow: Processing State" as L7
+        state "🔵 Blue: Choice/Decision State" as L8
+    }
+
+    %% ===== MAIN WORKFLOW =====
+    [*] --> ValidateInput
+
+    state "Validate Input" as ValidateInput
+    state "Ingest Document" as IngestDocument
+    state "Classify Denial" as ClassifyDenial
+    state "Retrieve Evidence" as RetrieveEvidence
+    state "Assess Viability" as AssessViability
+    state "Check Viability Result" as CheckViability
+    state "Generate Appeal Letter" as GenerateAppeal
+    state "Record Outcome" as RecordOutcome
+    state "Send Notification" as SendNotification
+    state "Pipeline Complete" as PipelineComplete
+    state "Do Not Pursue" as DoNotPursue
+
+    %% ===== ERROR STATES =====
+    state "Handle Ingestion Error" as IngestError
+    state "Handle Classification Error" as ClassifyError
+    state "Handle Evidence Error" as EvidenceError
+    state "Handle Viability Error" as ViabilityError
+    state "Handle Generation Error" as GenerationError
+    state "Handle Outcome Error" as OutcomeError
+    state "Pipeline Failed" as PipelineFailed
+    state "Quarantine Document" as Quarantine
+
+    %% ===== VALIDATE INPUT =====
+    ValidateInput --> IngestDocument: Valid
+    ValidateInput --> Quarantine: Invalid format/schema
+
+    %% ===== INGEST DOCUMENT (with retry) =====
+    state IngestDocument {
+        state "Store to S3" as StoreS3
+        state "Extract with Textract" as ExtractText
+        state "Parse EDI/PDF" as ParseDoc
+        state "Create Denial_Record" as CreateRecord
+
+        [*] --> StoreS3
+        StoreS3 --> ExtractText
+        ExtractText --> ParseDoc
+        ParseDoc --> CreateRecord
+        CreateRecord --> [*]
+
+        note right of StoreS3
+            Retry: 3 attempts
+            Backoff: 1s, 2s, 4s
+            Timeout: 120s
+        end note
+    }
+    IngestDocument --> ClassifyDenial: Denial_Record created
+    IngestDocument --> IngestError: All retries exhausted
+
+    %% ===== CLASSIFY DENIAL (with retry) =====
+    state ClassifyDenial {
+        state "Extract Medical Entities" as ExtractEntities
+        state "Map CARC/RARC Codes" as MapCodes
+        state "Bedrock Classification" as BedrockClassify
+        state "Create Classified_Denial" as CreateClassified
+
+        [*] --> ExtractEntities
+        ExtractEntities --> MapCodes
+        MapCodes --> BedrockClassify
+        BedrockClassify --> CreateClassified
+        CreateClassified --> [*]
+
+        note right of BedrockClassify
+            Retry: 3 attempts
+            Backoff: 1s, 2s, 4s
+            Timeout: 120s
+        end note
+    }
+    ClassifyDenial --> RetrieveEvidence: Classified_Denial created
+    ClassifyDenial --> ClassifyError: All retries exhausted
+
+    %% ===== RETRIEVE EVIDENCE (with retry) =====
+    state RetrieveEvidence {
+        state "Query HealthLake FHIR" as QueryFHIR
+        state "Match Clinical Records" as MatchRecords
+        state "Correlate Temporal Data" as CorrelateData
+        state "Create Evidence_Package" as CreateEvidence
+
+        [*] --> QueryFHIR
+        QueryFHIR --> MatchRecords
+        MatchRecords --> CorrelateData
+        CorrelateData --> CreateEvidence
+        CreateEvidence --> [*]
+
+        note right of QueryFHIR
+            Retry: 3 attempts
+            Backoff: 1s, 2s, 4s
+            Timeout: 120s
+        end note
+    }
+    RetrieveEvidence --> AssessViability: Evidence_Package created
+    RetrieveEvidence --> EvidenceError: All retries exhausted
+
+    %% ===== ASSESS VIABILITY (with retry) =====
+    state AssessViability {
+        state "Bedrock Analysis" as BedrockAnalyze
+        state "Apply Guardrails" as ApplyGuardrails1
+        state "Score Viability" as ScoreViability
+        state "Create Viability_Assessment" as CreateViability
+
+        [*] --> BedrockAnalyze
+        BedrockAnalyze --> ApplyGuardrails1
+        ApplyGuardrails1 --> ScoreViability
+        ScoreViability --> CreateViability
+        CreateViability --> [*]
+
+        note right of BedrockAnalyze
+            Retry: 3 attempts
+            Backoff: 1s, 2s, 4s
+            Timeout: 120s
+        end note
+    }
+    AssessViability --> CheckViability: Viability_Assessment created
+    AssessViability --> ViabilityError: All retries exhausted
+
+    %% ===== VIABILITY DECISION =====
+    state CheckViability <<choice>>
+    CheckViability --> GenerateAppeal: recommendation = "pursue"
+    CheckViability --> DoNotPursue: recommendation = "do_not_pursue"
+
+    %% ===== GENERATE APPEAL (with retry) =====
+    state GenerateAppeal {
+        state "Bedrock Draft Letter" as DraftLetter
+        state "Agent Multi-step Reasoning" as AgentReason
+        state "Apply PHI Guardrails" as ApplyGuardrails2
+        state "Format & Store Letter" as StoreLetter
+        state "Create Appeal_Letter" as CreateAppeal
+
+        [*] --> DraftLetter
+        DraftLetter --> AgentReason
+        AgentReason --> ApplyGuardrails2
+        ApplyGuardrails2 --> StoreLetter
+        StoreLetter --> CreateAppeal
+        CreateAppeal --> [*]
+
+        note right of DraftLetter
+            Retry: 3 attempts
+            Backoff: 1s, 2s, 4s
+            Timeout: 120s
+        end note
+    }
+    GenerateAppeal --> RecordOutcome: Appeal_Letter created
+    GenerateAppeal --> GenerationError: All retries exhausted
+
+    %% ===== RECORD OUTCOME =====
+    state RecordOutcome {
+        state "Write to DynamoDB" as WriteDDB
+        state "Create Appeal_Outcome" as CreateOutcome
+
+        [*] --> WriteDDB
+        WriteDDB --> CreateOutcome
+        CreateOutcome --> [*]
+
+        note right of WriteDDB
+            Retry: 3 attempts
+            Backoff: 1s, 2s, 4s
+            Timeout: 120s
+        end note
+    }
+    RecordOutcome --> SendNotification: Appeal_Outcome recorded
+    RecordOutcome --> OutcomeError: All retries exhausted
+
+    %% ===== NOTIFICATIONS =====
+    SendNotification --> PipelineComplete: SNS notification sent
+
+    %% ===== DO NOT PURSUE PATH =====
+    DoNotPursue --> RecordOutcome: Record "do_not_pursue" outcome
+
+    %% ===== ERROR HANDLING PATHS =====
+    IngestError --> PipelineFailed: Log error + notify
+    ClassifyError --> PipelineFailed: Log error + notify
+    EvidenceError --> PipelineFailed: Log error + notify
+    ViabilityError --> PipelineFailed: Log error + notify
+    GenerationError --> PipelineFailed: Log error + notify
+    OutcomeError --> PipelineFailed: Log error + notify
+    Quarantine --> PipelineFailed: Document quarantined
+
+    %% ===== TERMINAL STATES =====
+    PipelineComplete --> [*]
+    PipelineFailed --> [*]

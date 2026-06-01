@@ -1,30 +1,55 @@
-# Contributing
+# Contributing Guidelines
 
-We welcome contributions to the Bedrock Healthcare Denial Appeal Automation project. This document provides guidelines for contributing.
+Thank you for your interest in contributing to the Bedrock Healthcare Denial Appeal Automation project. Whether it's a bug report, new feature, correction, or additional documentation, we greatly value feedback and contributions from our community.
 
-## Reporting Bugs / Feature Requests
+Please read through this document before submitting any issues or pull requests to ensure we have all the necessary information to effectively respond to your bug report or contribution.
 
-Use GitHub Issues to report bugs or suggest features. When filing an issue, check existing issues first to avoid duplicates. Provide as much context as possible — steps to reproduce, expected behavior, actual behavior, and environment details.
+## Reporting Bugs/Feature Requests
+
+We welcome you to use the GitHub issue tracker to report bugs or suggest features.
+
+When filing an issue, please check existing open and recently closed issues to make sure somebody else hasn't already reported the issue. Please try to include as much information as you can. Details like these are incredibly useful:
+
+- A reproducible test case or series of steps
+- The version of our code being used
+- Any modifications you've made relevant to the bug
+- Anything unusual about your environment or deployment
 
 ## Contributing via Pull Requests
 
+Contributions via pull requests are much appreciated. Before sending us a pull request, please ensure that:
+
+1. You are working against the latest source on the `main` branch.
+2. You check existing open, and recently merged, pull requests to make sure someone else hasn't addressed the problem already.
+3. You open an issue to discuss any significant work — we would hate for your time to be wasted.
+
+To send us a pull request, please:
+
 1. Fork the repository.
-2. Create a feature branch from `main`.
-3. Make your changes. Follow existing code style and patterns.
-4. Add or update tests for your changes.
-5. Run the full test suite: `npm test`
-6. Run the linter: `npm run lint`
-7. Commit with a clear, descriptive message.
-8. Open a pull request against `main`.
+2. Modify the source; please focus on the specific change you are contributing. If you also reformat all the code, it will be hard for us to focus on your change.
+3. Ensure local tests pass:
+   ```bash
+   npm test
+   npm run lint
+   ```
+4. Commit to your fork using clear commit messages.
+5. Send us a pull request, answering any default questions in the pull request interface.
+6. Pay attention to any automated CI failures reported in the pull request, and stay involved in the conversation.
 
-### Pull Request Checklist
+GitHub provides additional documentation on [forking a repository](https://help.github.com/articles/fork-a-repo/) and [creating a pull request](https://help.github.com/articles/creating-a-pull-request/).
 
-- [ ] Tests pass (`npm test` — all 1,011+ tests green)
-- [ ] TypeScript compiles without errors (`npm run build`)
-- [ ] New code follows existing patterns (client injection, path aliases, EARS-format requirements)
+## Pull Request Checklist
+
+Before submitting your pull request, please verify:
+
+- [ ] All tests pass (`npm test`)
+- [ ] TypeScript compiles without errors (`npx tsc --noEmit`)
+- [ ] Code follows existing patterns and style
+- [ ] SPDX license headers present in new source files (`// SPDX-License-Identifier: Apache-2.0`)
 - [ ] Property-based tests added for new correctness properties
-- [ ] CDK synth succeeds for infrastructure changes (`npm run synth`)
+- [ ] CDK synth succeeds for infrastructure changes (`npx cdk synth`)
 - [ ] Documentation updated if behavior changes
+- [ ] No hardcoded AWS account IDs, credentials, or internal references
 
 ## Development Setup
 
@@ -32,31 +57,37 @@ Use GitHub Issues to report bugs or suggest features. When filing an issue, chec
 git clone https://github.com/aws-samples/bedrock-healthcare-denial-appeal-automation.git
 cd bedrock-healthcare-denial-appeal-automation
 npm install
-docker-compose up -d   # LocalStack for local development
-npm test               # Verify everything works
+npm test
 ```
 
 ## Code Style
 
-- TypeScript strict mode throughout
+- TypeScript strict mode
 - No `any` types — use proper interfaces
-- Path aliases: `@shared/`, `@lambdas/`, `@infra/`
-- Client injection pattern: `setClients()` / `resetClients()` for testability
-- Fire-and-forget for audit logging (never block handlers)
+- Client injection pattern for testability
 - EARS format for requirements (WHEN/IF/THE/SHALL)
 
 ## Testing Standards
 
-- Unit tests alongside implementation (vitest)
-- Property-based tests in `test/property/` (fast-check, 100+ iterations)
-- Integration tests in `test/integration/`
-- Mock AWS SDK clients — never call real AWS services in tests
-- Test file naming: `<module>.test.ts` for unit, `<module>.property.test.ts` for PBT
+- Unit tests: `vitest` — co-located or in `test/unit/`
+- Property-based tests: `fast-check` in `test/property/` (minimum 100 iterations)
+- Integration tests: `test/integration/`
+- All tests must run without AWS credentials
 
-## Security
+## Finding Contributions to Work On
 
-See [SECURITY.md](SECURITY.md) for reporting security vulnerabilities.
+Looking at the existing issues is a great way to find something to contribute on. As our projects, by default, use the default GitHub issue labels (enhancement/bug/duplicate/help wanted/invalid/question/wontfix), looking at any 'help wanted' issues is a great place to start.
+
+## Code of Conduct
+
+This project has adopted the [Amazon Open Source Code of Conduct](https://aws.github.io/code-of-conduct). For more information see the [Code of Conduct FAQ](https://aws.github.io/code-of-conduct-faq) or contact opensource-codeofconduct@amazon.com with any additional questions or comments.
+
+## Security Issue Notifications
+
+If you discover a potential security issue in this project we ask that you notify AWS/Amazon Security via our [vulnerability reporting page](http://aws.amazon.com/security/vulnerability-reporting/). Please do **not** create a public GitHub issue.
 
 ## Licensing
 
-See the [LICENSE](LICENSE) file. By contributing, you agree that your contributions will be licensed under the MIT-0 License.
+See the [LICENSE](LICENSE) file for our project's licensing. We will ask you to confirm the licensing of your contribution.
+
+We may ask you to sign a [Contributor License Agreement (CLA)](http://en.wikipedia.org/wiki/Contributor_License_Agreement) for larger changes.

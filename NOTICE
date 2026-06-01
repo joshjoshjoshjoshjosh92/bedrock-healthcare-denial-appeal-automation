@@ -1,4 +1,131 @@
 Bedrock Healthcare Denial Appeal Automation
-Copyright Amazon.com, Inc. or its affiliates. All Rights Reserved.
+Copyright 2024 Amazon.com, Inc. or its affiliates. All Rights Reserved.
 
-This project is licensed under the MIT-0 License.
+Licensed under the Apache License, Version 2.0 (the "License").
+You may not use this file except in compliance with the License.
+A copy of the License is located at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+or in the "LICENSE" file accompanying this file.
+
+**********************
+THIRD-PARTY COMPONENTS
+**********************
+
+This software includes the following third-party components,
+each subject to its own license terms as described below.
+
+---
+
+aws-cdk-lib (https://github.com/aws/aws-cdk)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+constructs (https://github.com/aws/constructs)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+@aws-sdk/client-bedrock-runtime (https://github.com/aws/aws-sdk-js-v3)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+@aws-sdk/client-bedrock-agent-runtime (https://github.com/aws/aws-sdk-js-v3)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+@aws-sdk/client-comprehendmedical (https://github.com/aws/aws-sdk-js-v3)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+@aws-sdk/client-dynamodb (https://github.com/aws/aws-sdk-js-v3)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+@aws-sdk/client-kms (https://github.com/aws/aws-sdk-js-v3)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+@aws-sdk/client-s3 (https://github.com/aws/aws-sdk-js-v3)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+@aws-sdk/client-sfn (https://github.com/aws/aws-sdk-js-v3)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+@aws-sdk/client-sns (https://github.com/aws/aws-sdk-js-v3)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+@aws-sdk/client-sqs (https://github.com/aws/aws-sdk-js-v3)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+@aws-sdk/client-textract (https://github.com/aws/aws-sdk-js-v3)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+@aws-sdk/lib-dynamodb (https://github.com/aws/aws-sdk-js-v3)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+pdf-lib (https://github.com/Hopding/pdf-lib)
+License: MIT
+Copyright: Andrew Dillon
+
+source-map-support (https://github.com/evanw/node-source-map-support)
+License: MIT
+Copyright: Evan Wallace
+
+---
+
+Development Dependencies (not included in production builds):
+
+@faker-js/faker (https://github.com/faker-js/faker)
+License: MIT
+Copyright: Faker contributors
+
+@mermaid-js/mermaid-cli (https://github.com/mermaid-js/mermaid-cli)
+License: MIT
+Copyright: Mermaid contributors
+
+@types/aws-lambda (https://github.com/DefinitelyTyped/DefinitelyTyped)
+License: MIT
+Copyright: DefinitelyTyped contributors
+
+@types/node (https://github.com/DefinitelyTyped/DefinitelyTyped)
+License: MIT
+Copyright: DefinitelyTyped contributors
+
+aws-cdk (https://github.com/aws/aws-cdk)
+License: Apache-2.0
+Copyright: Amazon.com, Inc. or its affiliates
+
+esbuild (https://github.com/evanw/esbuild)
+License: MIT
+Copyright: Evan Wallace
+
+eslint (https://github.com/eslint/eslint)
+License: MIT
+Copyright: OpenJS Foundation and contributors
+
+fast-check (https://github.com/dubzzz/fast-check)
+License: MIT
+Copyright: Nicolas Dubien
+
+prettier (https://github.com/prettier/prettier)
+License: MIT
+Copyright: Prettier contributors
+
+ts-node (https://github.com/TypeStrong/ts-node)
+License: MIT
+Copyright: Blake Embrey
+
+typescript (https://github.com/microsoft/TypeScript)
+License: Apache-2.0
+Copyright: Microsoft Corporation
+
+vitest (https://github.com/vitest-dev/vitest)
+License: MIT
+Copyright: Vitest contributors

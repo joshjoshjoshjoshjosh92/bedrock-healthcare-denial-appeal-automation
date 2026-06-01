@@ -1,0 +1,145 @@
+%% High-Level Architecture: Revenue Cycle Denial Appeal Agent
+%% Shows end-to-end workflow from denial ingestion through outcome tracking
+%% with all AWS services represented and their functional roles
+
+graph TB
+    %% ===== LEGEND =====
+    subgraph Legend["Legend / Key"]
+        direction LR
+        L1[/"📄 Document Input"/]
+        L2["⚙️ Processing Service"]
+        L3[("🗄️ Data Store")]
+        L4{{"🔀 Orchestration"}}
+        L5["🔒 Security"]
+        L6(["📡 Event / Notification"])
+        L7["── Solid Line: Data Flow"]
+        L8["─ ─ Dashed Line: Event/Trigger"]
+    end
+
+    %% ===== INPUT LAYER =====
+    subgraph InputLayer["Input Layer"]
+        direction LR
+        EDI835[/"📄 EDI 835<br/>Remittance Advice"/]
+        EDI277[/"📄 EDI 277<br/>Claim Status"/]
+        PDF[/"📄 PDF Denial Letter"/]
+    end
+
+    %% ===== API LAYER =====
+    subgraph APILayer["API Layer"]
+        APIGW["Amazon API Gateway<br/>REST API Endpoint"]
+    end
+
+    %% ===== INGESTION =====
+    subgraph Ingestion["Stage 1: Denial Ingestion"]
+        S3Raw[("Amazon S3<br/>Raw Document Store<br/>(tenant-prefixed)")]
+        Textract["Amazon Textract<br/>Document OCR & Extraction"]
+        LambdaIngest["AWS Lambda<br/>Ingestion Handler"]
+    end
+
+    %% ===== ORCHESTRATION =====
+    subgraph Orchestration["Orchestration Layer"]
+        StepFn{{"AWS Step Functions<br/>Pipeline Orchestrator<br/>(retry + error handling)"}}
+        EventBridge(["Amazon EventBridge<br/>Event Bus"])
+    end
+
+    %% ===== CLASSIFICATION =====
+    subgraph Classification["Stage 2: Denial Classification"]
+        LambdaClassify["AWS Lambda<br/>Classification Handler"]
+        CompMed["Amazon Comprehend Medical<br/>Medical NLP & Code Extraction"]
+        Bedrock1["Amazon Bedrock<br/>Denial Type Classification"]
+    end
+
+    %% ===== EVIDENCE =====
+    subgraph Evidence["Stage 3: Evidence Retrieval"]
+        LambdaEvidence["AWS Lambda<br/>Evidence Handler"]
+        HealthLake[("AWS HealthLake<br/>FHIR Data Store<br/>(per-tenant)")]
+    end
+
+    %% ===== VIABILITY =====
+    subgraph Viability["Stage 4: Viability Assessment"]
+        LambdaViability["AWS Lambda<br/>Viability Handler"]
+        Bedrock2["Amazon Bedrock<br/>Appeal Viability Scoring"]
+        Guardrails1["Bedrock Guardrails<br/>Content Safety"]
+    end
+
+    %% ===== GENERATION =====
+    subgraph Generation["Stage 5: Appeal Letter Generation"]
+        LambdaGenerate["AWS Lambda<br/>Generation Handler"]
+        Bedrock3["Amazon Bedrock<br/>Appeal Letter Drafting"]
+        Guardrails2["Bedrock Guardrails<br/>PHI & Compliance"]
+        BedrockAgent["Bedrock Agents<br/>Multi-step Reasoning"]
+    end
+
+    %% ===== OUTCOMES =====
+    subgraph Outcomes["Stage 6: Outcome Tracking"]
+        LambdaOutcome["AWS Lambda<br/>Outcome Handler"]
+        DDB[("Amazon DynamoDB<br/>Single-Table Design<br/>(tenant partition keys)")]
+    end
+
+    %% ===== CROSS-CUTTING =====
+    subgraph CrossCutting["Cross-Cutting Services"]
+        KMS["AWS KMS<br/>Encryption Keys<br/>(per-tenant CMKs)"]
+        SNS(["Amazon SNS<br/>Notifications"])
+        CloudWatch["Amazon CloudWatch<br/>Monitoring & Alarms"]
+        CDK["AWS CDK<br/>Infrastructure as Code"]
+    end
+
+    %% ===== DATA FLOWS =====
+    EDI835 --> APIGW
+    EDI277 --> APIGW
+    PDF --> APIGW
+
+    APIGW --> LambdaIngest
+    LambdaIngest --> S3Raw
+    S3Raw --> Textract
+    Textract --> LambdaIngest
+
+    LambdaIngest --> StepFn
+    StepFn --> LambdaClassify
+    LambdaClassify --> CompMed
+    LambdaClassify --> Bedrock1
+
+    StepFn --> LambdaEvidence
+    LambdaEvidence --> HealthLake
+
+    StepFn --> LambdaViability
+    LambdaViability --> Bedrock2
+    Bedrock2 --> Guardrails1
+
+    StepFn --> LambdaGenerate
+    LambdaGenerate --> Bedrock3
+    LambdaGenerate --> BedrockAgent
+    Bedrock3 --> Guardrails2
+
+    StepFn --> LambdaOutcome
+    LambdaOutcome --> DDB
+
+    %% ===== EVENT FLOWS (dashed) =====
+    StepFn -.-> EventBridge
+    EventBridge -.-> SNS
+    LambdaOutcome -.-> SNS
+    StepFn -.-> CloudWatch
+
+    %% ===== SECURITY FLOWS =====
+    KMS -.- S3Raw
+    KMS -.- DDB
+    KMS -.- HealthLake
+
+    %% ===== STYLES =====
+    classDef inputDoc fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1
+    classDef lambda fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C
+    classDef aiService fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C
+    classDef dataStore fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
+    classDef orchestration fill:#FFF8E1,stroke:#F57F17,stroke-width:2px,color:#E65100
+    classDef security fill:#FCE4EC,stroke:#C62828,stroke-width:2px,color:#B71C1C
+    classDef event fill:#E0F7FA,stroke:#00695C,stroke-width:2px,color:#004D40
+    classDef api fill:#E8EAF6,stroke:#283593,stroke-width:2px,color:#1A237E
+
+    class EDI835,EDI277,PDF inputDoc
+    class LambdaIngest,LambdaClassify,LambdaEvidence,LambdaViability,LambdaGenerate,LambdaOutcome lambda
+    class Textract,CompMed,Bedrock1,Bedrock2,Bedrock3,BedrockAgent,Guardrails1,Guardrails2 aiService
+    class S3Raw,HealthLake,DDB dataStore
+    class StepFn,EventBridge orchestration
+    class KMS,CDK security
+    class SNS,CloudWatch event
+    class APIGW api

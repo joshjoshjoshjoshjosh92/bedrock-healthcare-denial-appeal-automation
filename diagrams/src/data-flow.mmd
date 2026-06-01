@@ -1,0 +1,104 @@
+%% Data Flow Diagram: Revenue Cycle Denial Appeal Agent
+%% Shows data transformations through each pipeline stage
+%% raw document → Denial_Record → Classified_Denial → Evidence_Package →
+%% Viability_Assessment → Appeal_Letter → Appeal_Outcome
+
+graph LR
+    %% ===== LEGEND =====
+    subgraph Legend["Legend / Key"]
+        direction TB
+        LG1[/"📄 Raw Input Data"/]
+        LG2["📦 Data Entity"]
+        LG3(["⚡ Transformation Action"])
+        LG4["── Solid Line: Data Transformation"]
+        LG5["─ ─ Dashed Line: Metadata/Enrichment"]
+        LG6["🟦 Blue: Input Stage"]
+        LG7["🟨 Yellow: Processing Stage"]
+        LG8["🟩 Green: Output Stage"]
+    end
+
+    %% ===== STAGE 1: RAW INPUT =====
+    subgraph Stage1["Stage 1: Document Ingestion"]
+        direction TB
+        RawEDI835[/"EDI 835<br/>Remittance Advice<br/>(raw text)"/]
+        RawEDI277[/"EDI 277<br/>Claim Status<br/>(raw text)"/]
+        RawPDF[/"PDF Denial Letter<br/>(binary)"/]
+
+        ParseAction(["Parse & Extract<br/>• Textract OCR (PDF)<br/>• EDI segment parsing<br/>• Field extraction"])
+
+        DenialRecord["📦 Denial_Record<br/>─────────────────<br/>• denialId (UUID)<br/>• tenantId<br/>• claimNumber<br/>• patientId<br/>• deniedAmount<br/>• denialDate<br/>• rawText<br/>• sourceFormat<br/>• documentS3Key"]
+    end
+
+    %% ===== STAGE 2: CLASSIFICATION =====
+    subgraph Stage2["Stage 2: Denial Classification"]
+        direction TB
+        ClassifyAction(["Classify & Enrich<br/>• Comprehend Medical NER<br/>• Bedrock classification<br/>• CARC/RARC mapping"])
+
+        ClassifiedDenial["📦 Classified_Denial<br/>─────────────────<br/>• denialId<br/>• denialType<br/>  (medical-necessity |<br/>   coding-error |<br/>   timely-filing)<br/>• carcCodes[]<br/>• rarcCodes[]<br/>• medicalEntities[]<br/>• icdCodes[]<br/>• cptCodes[]<br/>• classificationConfidence"]
+    end
+
+    %% ===== STAGE 3: EVIDENCE =====
+    subgraph Stage3["Stage 3: Evidence Retrieval"]
+        direction TB
+        EvidenceAction(["Retrieve & Assemble<br/>• HealthLake FHIR queries<br/>• Clinical record matching<br/>• Temporal correlation"])
+
+        EvidencePackage["📦 Evidence_Package<br/>─────────────────<br/>• denialId<br/>• patientEncounters[]<br/>• procedures[]<br/>• diagnoses[]<br/>• diagnosticReports[]<br/>• clinicalNotes[]<br/>• priorAuthorizations[]<br/>• evidenceStrength"]
+    end
+
+    %% ===== STAGE 4: VIABILITY =====
+    subgraph Stage4["Stage 4: Viability Assessment"]
+        direction TB
+        ViabilityAction(["Assess & Score<br/>• Bedrock analysis<br/>• Precedent matching<br/>• Success probability<br/>• Guardrails validation"])
+
+        ViabilityAssessment["📦 Viability_Assessment<br/>─────────────────<br/>• denialId<br/>• recommendation<br/>  (pursue | do_not_pursue)<br/>• confidenceScore (0-1)<br/>• supportingFactors[]<br/>• riskFactors[]<br/>• estimatedRecovery<br/>• precedentCases[]"]
+    end
+
+    %% ===== STAGE 5: GENERATION =====
+    subgraph Stage5["Stage 5: Appeal Letter Generation"]
+        direction TB
+        GenerateAction(["Generate & Validate<br/>• Bedrock drafting<br/>• Agent multi-step reasoning<br/>• Guardrails PHI check<br/>• Template formatting"])
+
+        AppealLetter["📦 Appeal_Letter<br/>─────────────────<br/>• denialId<br/>• letterContent (markdown)<br/>• letterPDF (S3 key)<br/>• citedEvidence[]<br/>• regulatoryReferences[]<br/>• generationModel<br/>• guardrailsApplied[]<br/>• reviewStatus"]
+    end
+
+    %% ===== STAGE 6: OUTCOMES =====
+    subgraph Stage6["Stage 6: Outcome Tracking"]
+        direction TB
+        TrackAction(["Track & Record<br/>• Status updates<br/>• Payer response capture<br/>• Metrics aggregation"])
+
+        AppealOutcome["📦 Appeal_Outcome<br/>─────────────────<br/>• denialId<br/>• appealStatus<br/>  (submitted | pending |<br/>   approved | denied |<br/>   partial)<br/>• submissionDate<br/>• responseDate<br/>• recoveredAmount<br/>• payerResponse<br/>• turnaroundDays"]
+    end
+
+    %% ===== DATA FLOW CONNECTIONS =====
+    RawEDI835 --> ParseAction
+    RawEDI277 --> ParseAction
+    RawPDF --> ParseAction
+    ParseAction --> DenialRecord
+
+    DenialRecord --> ClassifyAction
+    ClassifyAction --> ClassifiedDenial
+
+    ClassifiedDenial --> EvidenceAction
+    EvidenceAction --> EvidencePackage
+
+    EvidencePackage --> ViabilityAction
+    ClassifiedDenial -.-> ViabilityAction
+    ViabilityAction --> ViabilityAssessment
+
+    ViabilityAssessment --> GenerateAction
+    EvidencePackage -.-> GenerateAction
+    ClassifiedDenial -.-> GenerateAction
+    GenerateAction --> AppealLetter
+
+    AppealLetter --> TrackAction
+    TrackAction --> AppealOutcome
+
+    %% ===== STYLES =====
+    classDef rawInput fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1
+    classDef dataEntity fill:#FFFFFF,stroke:#37474F,stroke-width:2px,color:#263238
+    classDef transformation fill:#FFF8E1,stroke:#F57F17,stroke-width:2px,color:#E65100
+    classDef outputEntity fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
+
+    class RawEDI835,RawEDI277,RawPDF rawInput
+    class DenialRecord,ClassifiedDenial,EvidencePackage,ViabilityAssessment,AppealLetter,AppealOutcome dataEntity
+    class ParseAction,ClassifyAction,EvidenceAction,ViabilityAction,GenerateAction,TrackAction transformation

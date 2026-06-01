@@ -1,0 +1,146 @@
+%% Multi-Tenancy Isolation Model: Revenue Cycle Denial Appeal Agent
+%% Shows tenant isolation across S3 prefixes, DynamoDB partition keys,
+%% KMS customer-managed keys, and HealthLake data stores
+
+graph TB
+    %% ===== LEGEND =====
+    subgraph Legend["Legend / Key"]
+        direction TB
+        LG1["🔒 Solid border: Tenant isolation boundary"]
+        LG2["── Solid line: Data access path"]
+        LG3["─ ─ Dashed line: Encryption relationship"]
+        LG4["🟦 Blue: Tenant A resources"]
+        LG5["🟩 Green: Tenant B resources"]
+        LG6["🟪 Purple: Tenant C resources"]
+        LG7["⬜ Gray: Shared infrastructure (tenant-unaware)"]
+        LG8["🔑 Key icon: KMS CMK (per-tenant)"]
+    end
+
+    %% ===== SHARED INFRASTRUCTURE =====
+    subgraph SharedInfra["Shared Infrastructure (Multi-Tenant Aware)"]
+        direction TB
+        APIGW["Amazon API Gateway<br/>Tenant ID in JWT/Header"]
+        StepFn["AWS Step Functions<br/>Tenant context in execution input"]
+        Lambda["AWS Lambda Functions<br/>Tenant-scoped IAM policies"]
+        CloudWatch["Amazon CloudWatch<br/>Tenant dimension on metrics"]
+        EventBridge["Amazon EventBridge<br/>Tenant-filtered rules"]
+    end
+
+    %% ===== TENANT A =====
+    subgraph TenantA["🔒 Tenant A Isolation Boundary"]
+        direction TB
+
+        subgraph S3_A["Amazon S3 — Tenant A Prefix"]
+            S3PrefixA["s3://denial-appeal-bucket/<br/>tenant-a/raw/*<br/>tenant-a/processed/*<br/>tenant-a/appeals/*"]
+        end
+
+        subgraph DDB_A["Amazon DynamoDB — Tenant A Partition"]
+            DDBKeyA["Partition Key:<br/>PK = TENANT#tenant-a#...<br/>SK = DENIAL#&lt;id&gt; |<br/>     APPEAL#&lt;id&gt; |<br/>     OUTCOME#&lt;id&gt;"]
+        end
+
+        subgraph KMS_A["AWS KMS — Tenant A"]
+            KMSA["🔑 CMK: tenant-a-key<br/>Key Policy: tenant-a IAM only<br/>Alias: alias/denial-appeal/tenant-a"]
+        end
+
+        subgraph HL_A["AWS HealthLake — Tenant A"]
+            HLA["FHIR Data Store:<br/>tenant-a-healthlake<br/>Dedicated data store instance"]
+        end
+    end
+
+    %% ===== TENANT B =====
+    subgraph TenantB["🔒 Tenant B Isolation Boundary"]
+        direction TB
+
+        subgraph S3_B["Amazon S3 — Tenant B Prefix"]
+            S3PrefixB["s3://denial-appeal-bucket/<br/>tenant-b/raw/*<br/>tenant-b/processed/*<br/>tenant-b/appeals/*"]
+        end
+
+        subgraph DDB_B["Amazon DynamoDB — Tenant B Partition"]
+            DDBKeyB["Partition Key:<br/>PK = TENANT#tenant-b#...<br/>SK = DENIAL#&lt;id&gt; |<br/>     APPEAL#&lt;id&gt; |<br/>     OUTCOME#&lt;id&gt;"]
+        end
+
+        subgraph KMS_B["AWS KMS — Tenant B"]
+            KMSB["🔑 CMK: tenant-b-key<br/>Key Policy: tenant-b IAM only<br/>Alias: alias/denial-appeal/tenant-b"]
+        end
+
+        subgraph HL_B["AWS HealthLake — Tenant B"]
+            HLB["FHIR Data Store:<br/>tenant-b-healthlake<br/>Dedicated data store instance"]
+        end
+    end
+
+    %% ===== TENANT C =====
+    subgraph TenantC["🔒 Tenant C Isolation Boundary"]
+        direction TB
+
+        subgraph S3_C["Amazon S3 — Tenant C Prefix"]
+            S3PrefixC["s3://denial-appeal-bucket/<br/>tenant-c/raw/*<br/>tenant-c/processed/*<br/>tenant-c/appeals/*"]
+        end
+
+        subgraph DDB_C["Amazon DynamoDB — Tenant C Partition"]
+            DDBKeyC["Partition Key:<br/>PK = TENANT#tenant-c#...<br/>SK = DENIAL#&lt;id&gt; |<br/>     APPEAL#&lt;id&gt; |<br/>     OUTCOME#&lt;id&gt;"]
+        end
+
+        subgraph KMS_C["AWS KMS — Tenant C"]
+            KMSC["🔑 CMK: tenant-c-key<br/>Key Policy: tenant-c IAM only<br/>Alias: alias/denial-appeal/tenant-c"]
+        end
+
+        subgraph HL_C["AWS HealthLake — Tenant C"]
+            HLC["FHIR Data Store:<br/>tenant-c-healthlake<br/>Dedicated data store instance"]
+        end
+    end
+
+    %% ===== ISOLATION ENFORCEMENT =====
+    subgraph Enforcement["Isolation Enforcement Mechanisms"]
+        direction TB
+        IAMPolicy["IAM Condition Keys<br/>aws:ResourceTag/TenantId<br/>s3:prefix condition<br/>kms:ViaService condition"]
+        TenantCtx["Tenant Context Propagation<br/>JWT → Lambda → Step Functions<br/>→ Service calls"]
+        AuditLog["CloudTrail Audit<br/>All cross-tenant access<br/>attempts logged & alerted"]
+    end
+
+    %% ===== ACCESS FLOWS =====
+    APIGW --> Lambda
+    Lambda --> StepFn
+
+    %% Tenant A access
+    StepFn --> S3PrefixA
+    StepFn --> DDBKeyA
+    StepFn --> HLA
+    KMSA -.- S3PrefixA
+    KMSA -.- DDBKeyA
+    KMSA -.- HLA
+
+    %% Tenant B access
+    StepFn --> S3PrefixB
+    StepFn --> DDBKeyB
+    StepFn --> HLB
+    KMSB -.- S3PrefixB
+    KMSB -.- DDBKeyB
+    KMSB -.- HLB
+
+    %% Tenant C access
+    StepFn --> S3PrefixC
+    StepFn --> DDBKeyC
+    StepFn --> HLC
+    KMSC -.- S3PrefixC
+    KMSC -.- DDBKeyC
+    KMSC -.- HLC
+
+    %% Enforcement
+    Lambda --> IAMPolicy
+    Lambda --> TenantCtx
+    IAMPolicy --> AuditLog
+
+    %% ===== STYLES =====
+    classDef tenantA fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D47A1
+    classDef tenantB fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B5E20
+    classDef tenantC fill:#F3E5F5,stroke:#6A1B9A,stroke-width:2px,color:#4A148C
+    classDef shared fill:#F5F5F5,stroke:#616161,stroke-width:2px,color:#212121
+    classDef enforcement fill:#FFF3E0,stroke:#E65100,stroke-width:2px,color:#BF360C
+    classDef kms fill:#FCE4EC,stroke:#C62828,stroke-width:2px,color:#B71C1C
+
+    class S3PrefixA,DDBKeyA,HLA tenantA
+    class S3PrefixB,DDBKeyB,HLB tenantB
+    class S3PrefixC,DDBKeyC,HLC tenantC
+    class APIGW,StepFn,Lambda,CloudWatch,EventBridge shared
+    class IAMPolicy,TenantCtx,AuditLog enforcement
+    class KMSA,KMSB,KMSC kms

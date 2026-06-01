@@ -12,11 +12,15 @@ export default defineConfig({
   test: {
     globals: true,
     environment: 'node',
-    include: ['test/**/*.{test,spec}.ts'],
+    include: [
+      'test/unit/**/*.{test,spec}.ts',
+      'test/property/**/*.{test,spec}.ts',
+      'test/integration/**/*.{test,spec}.ts',
+    ],
     coverage: {
       provider: 'v8',
       reporter: ['text', 'html'],
-      include: ['src/**/*.ts', 'infra/**/*.ts'],
+      include: ['src/**/*.ts', 'infra/**/*.ts', 'scripts/**/*.ts', 'sample-data/scripts/**/*.ts'],
       exclude: ['**/*.d.ts', '**/index.ts'],
     },
     testTimeout: 30000,

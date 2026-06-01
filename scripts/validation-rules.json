@@ -1,0 +1,167 @@
+{
+  "rules": [
+    {
+      "id": "account-id-001",
+      "category": "account-id",
+      "pattern": "\\b\\d{12}\\b",
+      "flags": "g",
+      "description": "Detects AWS account IDs (12-digit numeric strings)",
+      "severity": "error",
+      "allowlist": [
+        "111122223333",
+        "123456789012",
+        "000000000000",
+        "999999999999"
+      ]
+    },
+    {
+      "id": "credential-001",
+      "category": "credential",
+      "pattern": "AKIA[0-9A-Z]{16}",
+      "flags": "g",
+      "description": "Detects AWS access key IDs (AKIA prefix followed by 16 alphanumeric characters)",
+      "severity": "error"
+    },
+    {
+      "id": "credential-002",
+      "category": "credential",
+      "pattern": "(?:aws_secret_access_key|secret_access_key|SecretAccessKey|AWS_SECRET_ACCESS_KEY)\\s*[=:]\\s*[A-Za-z0-9/+=]{40}",
+      "flags": "g",
+      "description": "Detects AWS secret access keys near context keywords",
+      "severity": "error"
+    },
+    {
+      "id": "credential-003",
+      "category": "credential",
+      "pattern": "(?:password|passwd|token|secret|api_key|apikey)\\s*[=:]\\s*['\"][^'\"]{8,}['\"]",
+      "flags": "gi",
+      "description": "Detects hardcoded passwords, tokens, or API keys in assignment context",
+      "severity": "error"
+    },
+    {
+      "id": "internal-url-001",
+      "category": "internal-url",
+      "pattern": "\\b[a-zA-Z0-9-]+\\.corp\\.amazon\\.com\\b",
+      "flags": "gi",
+      "description": "Detects internal Amazon corporate URLs (*.corp.amazon.com)",
+      "severity": "error"
+    },
+    {
+      "id": "internal-url-002",
+      "category": "internal-url",
+      "pattern": "\\b[a-zA-Z0-9-]+\\.amazon\\.dev\\b",
+      "flags": "gi",
+      "description": "Detects internal Amazon development URLs (*.amazon.dev)",
+      "severity": "error"
+    },
+    {
+      "id": "internal-url-003",
+      "category": "internal-url",
+      "pattern": "\\b[a-zA-Z0-9-]+\\.a2z\\.com\\b",
+      "flags": "gi",
+      "description": "Detects internal Amazon URLs (*.a2z.com)",
+      "severity": "error"
+    },
+    {
+      "id": "internal-url-004",
+      "category": "internal-url",
+      "pattern": "\\bisengard\\.amazon\\.com\\b",
+      "flags": "gi",
+      "description": "Detects Isengard (internal AWS account management) URLs",
+      "severity": "error"
+    },
+    {
+      "id": "internal-package-001",
+      "category": "internal-package",
+      "pattern": "\\bcodeartifact\\b.*\\.amazonaws\\.com",
+      "flags": "gi",
+      "description": "Detects AWS CodeArtifact internal registry references",
+      "severity": "error"
+    },
+    {
+      "id": "internal-package-002",
+      "category": "internal-package",
+      "pattern": "\\bbrazil\\s+(ws|build|setup)\\b",
+      "flags": "gi",
+      "description": "Detects Brazil build system references (internal Amazon build tool)",
+      "severity": "error"
+    },
+    {
+      "id": "internal-package-003",
+      "category": "internal-package",
+      "pattern": "registry\\s*[=:]\\s*['\"]?https?://[^\\s'\"]*(?:internal|private|corp)[^\\s'\"]*",
+      "flags": "gi",
+      "description": "Detects private/internal npm or package registry URLs",
+      "severity": "error"
+    },
+    {
+      "id": "internal-package-004",
+      "category": "internal-package",
+      "pattern": "@(?:amzn|amazon-internal|aws-internal)/",
+      "flags": "g",
+      "description": "Detects internal Amazon scoped package references",
+      "severity": "error"
+    },
+    {
+      "id": "resource-id-001",
+      "category": "resource-id",
+      "pattern": "arn:aws:[a-z0-9-]+:[a-z0-9-]*:\\d{12}:",
+      "flags": "g",
+      "description": "Detects AWS ARNs containing real account IDs",
+      "severity": "error",
+      "allowlist": [
+        "arn:aws:iam::111122223333:",
+        "arn:aws:iam::123456789012:",
+        "arn:aws:s3:::"
+      ]
+    },
+    {
+      "id": "resource-id-002",
+      "category": "resource-id",
+      "pattern": "\\bi-[0-9a-f]{8,17}\\b",
+      "flags": "g",
+      "description": "Detects EC2 instance IDs",
+      "severity": "error"
+    },
+    {
+      "id": "resource-id-003",
+      "category": "resource-id",
+      "pattern": "\\bsg-[0-9a-f]{8,17}\\b",
+      "flags": "g",
+      "description": "Detects security group IDs",
+      "severity": "error"
+    },
+    {
+      "id": "resource-id-004",
+      "category": "resource-id",
+      "pattern": "\\bvpc-[0-9a-f]{8,17}\\b",
+      "flags": "g",
+      "description": "Detects VPC IDs",
+      "severity": "error"
+    },
+    {
+      "id": "resource-id-005",
+      "category": "resource-id",
+      "pattern": "\\bsubnet-[0-9a-f]{8,17}\\b",
+      "flags": "g",
+      "description": "Detects subnet IDs",
+      "severity": "error"
+    },
+    {
+      "id": "employee-alias-001",
+      "category": "employee-alias",
+      "pattern": "\\b(?:alias|owner|author|maintainer)\\s*[=:]\\s*['\"]?[a-z]{2,8}['\"]?",
+      "flags": "gi",
+      "description": "Detects potential employee alias patterns in assignment context",
+      "severity": "warning"
+    },
+    {
+      "id": "employee-alias-002",
+      "category": "employee-alias",
+      "pattern": "\\b[a-z]{2,8}@amazon\\.com\\b",
+      "flags": "gi",
+      "description": "Detects Amazon employee email addresses (alias@amazon.com)",
+      "severity": "error"
+    }
+  ]
+}
